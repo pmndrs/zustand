@@ -235,4 +235,41 @@ personStore.subscribe(render)
 
 ## Troubleshooting
 
-TBD
+### Exporting a store fails with `TS2742`, `TS4023`, or `TS7056`
+
+When `declaration` is enabled in your `tsconfig.json`, TypeScript has to write the inferred type of every exported value into a `.d.ts` file. For a store created with `immer`, that type includes `WritableDraft` and the types of your state. TypeScript may fail if it cannot name one of those types from the exporting file (common with pnpm's non-hoisted `node_modules`) or if the type is too large to serialize:
+
+```plaintext
+TS2742: The inferred type of 'useStore' cannot be named without a reference to '.pnpm/...'. This is likely not portable. A type annotation is necessary.
+TS4023: Exported variable 'useStore' has or is using name 'WritableDraft' from external module "..." but cannot be named.
+TS7056: The inferred type of this node exceeds the maximum length the compiler will serialize. An explicit type annotation is needed.
+```
+
+#### Fix
+
+Give the exported store an explicit type, so TypeScript does not have to infer and serialize it:
+
+```ts
+import { create, type StoreApi, type UseBoundStore } from 'zustand'
+import { immer } from 'zustand/middleware/immer'
+import type { Mutate } from 'zustand/vanilla'
+
+type State = {
+  count: number
+  increment: () => void
+}
+
+export const useStore: UseBoundStore<
+  Mutate<StoreApi<State>, [['zustand/immer', never]]>
+> = create<State>()(
+  immer((set) => ({
+    count: 0,
+    increment: () =>
+      set((state) => {
+        state.count += 1
+      }),
+  })),
+)
+```
+
+The `[['zustand/immer', never]]` tuple is the [mutator](#mutator) listed above. If you combine `immer` with other middlewares, see the [mutators reference](../../learn/guides/advanced-typescript.md#middlewares-and-their-mutators-reference).
