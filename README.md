@@ -28,7 +28,7 @@ npm install zustand
 
 ## First create a store
 
-Your store is a hook! You can put anything in it: primitives, objects, functions. State has to be updated immutably and the `set` function [merges state](./docs/learn/guides/immutable-state-and-merging.md) to help it.
+Your store is a hook! You can put anything in it: primitives, objects, functions. State has to be updated immutably and the `set` function [merges state](https://zustand.docs.pmnd.rs/learn/guides/immutable-state-and-merging) to help it.
 
 ```jsx
 import { create } from 'zustand'
@@ -90,7 +90,7 @@ const nuts = useBearStore((state) => state.nuts)
 const honey = useBearStore((state) => state.honey)
 ```
 
-If you want to construct a single object with multiple state-picks inside, similar to redux's mapStateToProps, you can use [useShallow](./docs/learn/guides/prevent-rerenders-with-use-shallow.md) to prevent unnecessary rerenders when the selector output does not change according to shallow equal.
+If you want to construct a single object with multiple state-picks inside, similar to redux's mapStateToProps, you can use [useShallow](https://zustand.docs.pmnd.rs/learn/guides/prevent-rerenders-with-use-shallow) to prevent unnecessary rerenders when the selector output does not change according to shallow equal.
 
 ```jsx
 import { create } from 'zustand'
@@ -117,7 +117,7 @@ const [nuts, honey] = useBearStore(
 const treats = useBearStore(useShallow((state) => Object.keys(state.treats)))
 ```
 
-For more control over re-rendering, you may provide any custom equality function (this example requires the use of [`createWithEqualityFn`](./docs/reference/migrations/migrating-to-v5.md#using-custom-equality-functions-such-as-shallow)).
+For more control over re-rendering, you may provide any custom equality function (this example requires the use of [`createWithEqualityFn`](https://zustand.docs.pmnd.rs/reference/migrations/migrating-to-v5#using-custom-equality-functions-such-as-shallow)).
 
 ```jsx
 const treats = useBearStore(
@@ -287,7 +287,7 @@ const clearForest = useLushStore((state) => state.clearForest)
 clearForest()
 ```
 
-[Alternatively, there are some other solutions.](./docs/learn/guides/updating-state.md#with-immer)
+[Alternatively, there are some other solutions.](https://zustand.docs.pmnd.rs/learn/guides/updating-state#with-immer)
 
 ## Persist middleware
 
@@ -311,7 +311,7 @@ const useFishStore = create(
 )
 ```
 
-[See the full documentation for this middleware.](./docs/reference/integrations/persisting-store-data.md)
+[See the full documentation for this middleware.](https://zustand.docs.pmnd.rs/reference/integrations/persisting-store-data)
 
 ## Immer middleware
 
@@ -493,19 +493,19 @@ const useBearStore = create<BearState>()(
 )
 ```
 
-A more detailed TypeScript guide is [here](docs/learn/guides/beginner-typescript.md) and [there](docs/learn/guides/advanced-typescript.md).
+A more detailed TypeScript guide is [here](https://zustand.docs.pmnd.rs/learn/guides/beginner-typescript) and [there](https://zustand.docs.pmnd.rs/learn/guides/advanced-typescript).
 
 ## Best practices
 
-- You may wonder how to organize your code for better maintenance: [Splitting the store into separate slices](./docs/learn/guides/slices-pattern.md).
-- Recommended usage for this unopinionated library: [Flux inspired practice](./docs/learn/guides/flux-inspired-practice.md).
-- [Calling actions outside a React event handler in pre-React 18](./docs/learn/guides/event-handler-in-pre-react-18.md).
-- [Testing](./docs/learn/guides/testing.md)
-- For more, have a look [in the docs folder](./docs/index.md)
+- You may wonder how to organize your code for better maintenance: [Splitting the store into separate slices](https://zustand.docs.pmnd.rs/learn/guides/slices-pattern).
+- Recommended usage for this unopinionated library: [Flux inspired practice](https://zustand.docs.pmnd.rs/learn/guides/flux-inspired-practice).
+- [Calling actions outside a React event handler in pre-React 18](https://zustand.docs.pmnd.rs/learn/guides/event-handler-in-pre-react-18).
+- [Testing](https://zustand.docs.pmnd.rs/learn/guides/testing)
+- For more, have a look [in the docs](https://zustand.docs.pmnd.rs/)
 
 ## Third-Party Libraries
 
-Some users may want to extend Zustand's feature set which can be done using third-party libraries made by the community. For information regarding third-party libraries with Zustand, visit [the doc](./docs/reference/integrations/third-party-libraries.md).
+Some users may want to extend Zustand's feature set which can be done using third-party libraries made by the community. For information regarding third-party libraries with Zustand, visit [the doc](https://zustand.docs.pmnd.rs/reference/integrations/third-party-libraries).
 
 ## Comparison with other libraries
 
