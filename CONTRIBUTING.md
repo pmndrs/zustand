@@ -75,6 +75,12 @@ When a pull request is opened from your fork branch, we'll try to get back to yo
 
 ##### Documentation
 
-The documentation lives in [zustandjs/zustand-website](https://github.com/zustandjs/zustand-website). Please make documentation changes there.
+Our documentation lives in a separate repository: [`zustandjs/zustand-website`](https://github.com/zustandjs/zustand-website). Documentation changes should be made there, not in this repository.
+
+1. Fork and clone [`zustandjs/zustand-website`](https://github.com/zustandjs/zustand-website).
+2. Run `npm install` to install dependencies.
+3. Run `npm run dev` to start the dev server and open the local URL it prints.
+4. Navigate to the `docs` folder and make necessary changes to the documents. Your changes are live reloaded in the browser.
+5. Run `npm run build` to make sure the website still builds.
 
 Thank you for contributing! :heart:
