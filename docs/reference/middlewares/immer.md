@@ -247,9 +247,10 @@ TS7056: The inferred type of this node exceeds the maximum length the compiler w
 
 #### Fix
 
-Give the exported store an explicit type, so TypeScript does not have to infer and serialize it:
+Give the exported store an explicit type, so TypeScript does not have to infer and serialize it. Also add a side-effect import of `zustand/middleware/immer` in the file that exports the store:
 
 ```ts
+import 'zustand/middleware/immer'
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
 import { immer } from 'zustand/middleware/immer'
 import type { Mutate } from 'zustand/vanilla'
@@ -271,5 +272,7 @@ export const useStore: UseBoundStore<
   })),
 )
 ```
+
+Without the side-effect import, TypeScript drops the `immer` import from the emitted `.d.ts` (it is only used as a value), so code that imports `useStore` from your package sees its type as `never`. The bare import is kept in the declaration file and brings the `zustand/immer` mutator into scope for consumers.
 
 The `[['zustand/immer', never]]` tuple is the [mutator](#mutator) listed above. If you combine `immer` with other middlewares, see the [mutators reference](../../learn/guides/advanced-typescript.md#middlewares-and-their-mutators-reference).
