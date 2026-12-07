@@ -328,6 +328,15 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
 
   ;(api as StoreApi<S> & StorePersist<StoreApi<S>, S, unknown>).persist = {
     setOptions: (newOptions) => {
+      // A pending read or migration belongs to its original persistence target.
+      // Invalidate it before changing the target so it cannot apply stale state
+      // or write migrated data into the new name/storage.
+      if (
+        ('name' in newOptions && newOptions.name !== options.name) ||
+        (newOptions.storage && newOptions.storage !== storage)
+      ) {
+        ++hydrationVersion
+      }
       options = {
         ...options,
         ...newOptions,
