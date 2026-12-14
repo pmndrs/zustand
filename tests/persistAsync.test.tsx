@@ -1242,3 +1242,141 @@ describe('persist clearStorage hydration generation', () => {
     })
   })
 })
+
+describe('persist setOptions hydration generation', () => {
+  it.each([
+    ['name', 'read'],
+    ['storage', 'read'],
+    ['name', 'migration'],
+    ['storage', 'migration'],
+  ] as const)(
+    'discards a pending %s target %s and can hydrate the new target',
+    async (target, phase) => {
+      const storedValue = { state: { count: 1 }, version: 0 }
+      const pendingRead = deferred<typeof storedValue>()
+      const pendingMigration = deferred<{ count: number }>()
+      const nextValue = { state: { count: 2 }, version: 1 }
+      const storage = {
+        getItem: vi
+          .fn()
+          .mockReturnValueOnce(
+            phase === 'read' ? pendingRead.promise : storedValue,
+          )
+          .mockReturnValue(nextValue),
+        setItem: vi.fn(),
+        removeItem: vi.fn(),
+      }
+      const nextStorage = {
+        getItem: vi.fn(() => nextValue),
+        setItem: vi.fn(),
+        removeItem: vi.fn(),
+      }
+      const migrate = vi.fn(() =>
+        phase === 'migration' ? pendingMigration.promise : { count: 10 },
+      )
+      const postRehydrationCallback = vi.fn()
+      const finishHydrationListener = vi.fn()
+      const store = createStore(
+        persist(() => ({ count: 0 }), {
+          name: 'old-target',
+          storage,
+          version: 1,
+          migrate,
+          skipHydration: true,
+          onRehydrateStorage: () => postRehydrationCallback,
+        }),
+      )
+      store.persist.onFinishHydration(finishHydrationListener)
+      const hydration = store.persist.rehydrate()
+      expect(migrate).toHaveBeenCalledTimes(phase === 'migration' ? 1 : 0)
+      store.persist.setOptions(
+        target === 'name' ? { name: 'new-target' } : { storage: nextStorage },
+      )
+      if (phase === 'read') pendingRead.resolve(storedValue)
+      else pendingMigration.resolve({ count: 10 })
+      await hydration
+
+      expect(store.getState()).toEqual({ count: 0 })
+      expect(storage.setItem).not.toHaveBeenCalled()
+      expect(nextStorage.setItem).not.toHaveBeenCalled()
+      expect(postRehydrationCallback).not.toHaveBeenCalled()
+      expect(finishHydrationListener).not.toHaveBeenCalled()
+      expect(store.persist.hasHydrated()).toBe(false)
+
+      await store.persist.rehydrate()
+      expect(store.getState()).toEqual({ count: 2 })
+      expect(store.persist.hasHydrated()).toBe(true)
+      expect(postRehydrationCallback).toHaveBeenCalledExactlyOnceWith(
+        { count: 2 },
+        undefined,
+      )
+      expect(finishHydrationListener).toHaveBeenCalledExactlyOnceWith({
+        count: 2,
+      })
+      expect(
+        target === 'name' ? storage.getItem : nextStorage.getItem,
+      ).toHaveBeenLastCalledWith(
+        target === 'name' ? 'new-target' : 'old-target',
+      )
+    },
+  )
+
+  it.each(['same name', 'same storage', 'unrelated option'])(
+    'preserves pending hydration for %s',
+    async (update) => {
+      const value = deferred<{ state: { count: number }; version: number }>()
+      const storage = {
+        getItem: () => value.promise,
+        setItem: vi.fn(),
+        removeItem: vi.fn(),
+      }
+      const store = createStore(
+        persist(() => ({ count: 0 }), {
+          name: 'test-storage',
+          storage,
+          skipHydration: true,
+        }),
+      )
+      const hydration = store.persist.rehydrate()
+      store.persist.setOptions(
+        update === 'same name'
+          ? { name: 'test-storage' }
+          : update === 'same storage'
+            ? { storage }
+            : { partialize: (state) => state },
+      )
+      value.resolve({ state: { count: 1 }, version: 0 })
+      await hydration
+      expect(store.getState()).toEqual({ count: 1 })
+      expect(store.persist.hasHydrated()).toBe(true)
+    },
+  )
+
+  it.each(['name', 'storage'])(
+    'keeps completed hydration and routes later writes after changing %s',
+    (target) => {
+      const storage = {
+        getItem: vi.fn(() => ({ state: { count: 1 }, version: 0 })),
+        setItem: vi.fn(),
+        removeItem: vi.fn(),
+      }
+      const nextStorage = { ...storage, setItem: vi.fn() }
+      const store = createStore(
+        persist(() => ({ count: 0 }), { name: 'old-target', storage }),
+      )
+      store.persist.setOptions(
+        target === 'name' ? { name: 'new-target' } : { storage: nextStorage },
+      )
+      expect(store.getState()).toEqual({ count: 1 })
+      expect(store.persist.hasHydrated()).toBe(true)
+      expect(storage.getItem).toHaveBeenCalledOnce()
+      store.setState({ count: 2 })
+      expect(
+        target === 'name' ? storage.setItem : nextStorage.setItem,
+      ).toHaveBeenCalledExactlyOnceWith(
+        target === 'name' ? 'new-target' : 'old-target',
+        { state: { count: 2 }, version: 0 },
+      )
+    },
+  )
+})
