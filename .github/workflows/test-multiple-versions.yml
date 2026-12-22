@@ -23,8 +23,9 @@ jobs:
           - 19.0.0
           - 19.1.0
           - 19.2.0
-          - 19.3.0-canary-bfb7a768-20260811
-          - 0.0.0-experimental-bfb7a768-20260811
+          - 19.3.0
+          - 19.3.0-canary-ad68f00c-20261219
+          - 0.0.0-experimental-ad68f00c-20261219
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
