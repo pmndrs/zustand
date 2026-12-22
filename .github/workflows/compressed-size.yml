@@ -24,4 +24,4 @@ jobs:
           cache: 'pnpm'
       - uses: preactjs/compressed-size-action@66325aad6443cb7cf89c4bfcd414aea2367cda94 # v2.9.1
         with:
-          pattern: './dist/**/*.{js,mjs}'
+          pattern: './dist/**/*.{js,mjs,cjs}'
