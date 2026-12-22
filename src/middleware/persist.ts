@@ -328,6 +328,13 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
 
   ;(api as StoreApi<S> & StorePersist<StoreApi<S>, S, unknown>).persist = {
     setOptions: (newOptions) => {
+      // Cancel pending hydration tied to the old storage target.
+      if (
+        ('name' in newOptions && newOptions.name !== options.name) ||
+        (newOptions.storage && newOptions.storage !== storage)
+      ) {
+        ++hydrationVersion
+      }
       options = {
         ...options,
         ...newOptions,
