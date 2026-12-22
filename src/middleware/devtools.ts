@@ -249,7 +249,7 @@ const devtoolsImpl: DevtoolsImpl =
       (typeof window)['__REDUX_DEVTOOLS_EXTENSION__'] | false
     try {
       extensionConnector =
-        (enabled ?? import.meta.env?.MODE !== 'production') &&
+        (enabled ?? process.env.NODE_ENV !== 'production') &&
         window.__REDUX_DEVTOOLS_EXTENSION__
     } catch {
       // ignored
@@ -362,7 +362,7 @@ const devtoolsImpl: DevtoolsImpl =
       const originalDispatch = api.dispatch
       api.dispatch = (...args: any[]) => {
         if (
-          import.meta.env?.MODE !== 'production' &&
+          process.env.NODE_ENV !== 'production' &&
           args[0].type === '__setState' &&
           !didWarnAboutReservedActionType
         ) {
