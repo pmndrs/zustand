@@ -81,7 +81,7 @@ importers:
         specifier: ^11.2.15
         version: 11.2.15
       jsdom:
-        specifier: ^29.1.1
+        specifier: 29.1.1
         version: 29.1.1
       json:
         specifier: ^11.0.0
