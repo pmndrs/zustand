@@ -466,8 +466,6 @@ const Component = () => {
 
 ## TypeScript Usage
 
-Zustand requires TypeScript 5.5 or newer.
-
 Basic typescript usage doesn't require anything special except for writing `create<State>()(...)` instead of `create(...)`...
 
 ```ts
