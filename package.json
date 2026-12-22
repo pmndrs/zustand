@@ -1,54 +1,80 @@
 {
   "name": "zustand",
   "description": "🐻 Bear necessities for state management in React",
-  "private": true,
   "type": "module",
   "version": "5.1.1",
-  "main": "./index.js",
-  "types": "./index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "typesVersions": {
     ">=5.5": {
+      "dist/index.d.ts": [
+        "dist/index.d.ts"
+      ],
       "*": [
-        "*"
+        "dist/*"
       ]
     },
     "*": {
       "*": [
-        "ts_version_5.5_and_above_is_required.d.ts"
+        "dist/ts_version_5.5_and_above_is_required.d.ts"
       ]
     }
   },
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "types@>=5.5": "./index.d.ts",
-      "types": "./ts_version_5.5_and_above_is_required.d.ts",
-      "default": "./index.js"
+      "types@>=5.5": "./dist/index.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/index.js"
     },
-    "./*": {
-      "types@>=5.5": "./*.d.ts",
-      "types": "./ts_version_5.5_and_above_is_required.d.ts",
-      "default": "./*.js"
+    "./vanilla": {
+      "types@>=5.5": "./dist/vanilla.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/vanilla.js"
+    },
+    "./react": {
+      "types@>=5.5": "./dist/react.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./shallow": {
+      "types@>=5.5": "./dist/shallow.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/shallow.js"
+    },
+    "./middleware": {
+      "types@>=5.5": "./dist/middleware.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/middleware.js"
+    },
+    "./middleware/immer": {
+      "types@>=5.5": "./dist/middleware/immer.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/middleware/immer.js"
+    },
+    "./vanilla/shallow": {
+      "types@>=5.5": "./dist/vanilla/shallow.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/vanilla/shallow.js"
+    },
+    "./react/shallow": {
+      "types@>=5.5": "./dist/react/shallow.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/react/shallow.js"
+    },
+    "./traditional": {
+      "types@>=5.5": "./dist/traditional.d.ts",
+      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
+      "default": "./dist/traditional.js"
     }
   },
   "files": [
-    "**"
+    "dist"
   ],
   "sideEffects": false,
   "scripts": {
-    "prebuild": "shx rm -rf dist",
-    "build": "pnpm run prebuild && pnpm run \"/^build:.*/\" && pnpm run postbuild",
-    "build-watch": "pnpm run \"/^build:.*/\" --watch",
-    "build:base": "rollup -c",
-    "build:vanilla": "rollup -c --config-vanilla",
-    "build:react": "rollup -c --config-react",
-    "build:middleware": "rollup -c --config-middleware",
-    "build:middleware:immer": "rollup -c --config-middleware_immer",
-    "build:shallow": "rollup -c --config-shallow",
-    "build:vanilla:shallow": "rollup -c --config-vanilla_shallow",
-    "build:react:shallow": "rollup -c --config-react_shallow",
-    "build:traditional": "rollup -c --config-traditional",
-    "postbuild": "pnpm run patch-d-ts && pnpm run copy && pnpm run patch-old-ts && pnpm run patch-esm-ts",
+    "build": "shx rm -rf dist && tsc -p tsconfig.build.json --noCheck && shx touch dist/ts_version_5.5_and_above_is_required.d.ts",
+    "build-watch": "tsc -p tsconfig.build.json --noCheck --watch",
     "fix": "pnpm run fix:lint && pnpm run fix:format",
     "fix:format": "prettier . --write",
     "fix:lint": "eslint . --fix",
@@ -56,11 +82,7 @@
     "test:format": "prettier . --list-different",
     "test:types": "tsc --noEmit",
     "test:lint": "eslint .",
-    "test:spec": "vitest run",
-    "patch-d-ts": "node --input-type=module -e \"import { entries } from './rollup.config.mjs'; import shelljs from 'shelljs'; const { find, sed } = shelljs; find('dist/**/*.d.ts').forEach(f => { entries.forEach(({ find, replacement }) => { sed('-i', new RegExp(' from \\'' + find.source.slice(0, -1) + '\\';$'), ' from \\'' + replacement + '\\';', f); }); sed('-i', / from '(\\.[^']+)\\.ts';$/, ' from \\'\\$1\\';', f); });\"",
-    "copy": "shx cp -r dist/src/* dist && shx rm -rf dist/src && shx rm -rf dist/{src,tests} && shx cp package.json README.md LICENSE dist && json -I -f dist/package.json -e \"this.private=false; this.devDependencies=undefined; this.optionalDependencies=undefined; this.scripts=undefined; this.prettier=undefined;\"",
-    "patch-old-ts": "shx touch dist/ts_version_5.5_and_above_is_required.d.ts",
-    "patch-esm-ts": "node -e \"require('shelljs').find('dist/**/*.d.ts').filter(f=>!f.endsWith('ts_version_5.5_and_above_is_required.d.ts')).forEach(f=>{require('shelljs').sed('-i',/ from '(\\.[^']+)';$/,' from \\'\\$1.js\\';',f);require('shelljs').sed('-i',/^declare module '(\\.[^']+)'/,'declare module \\'\\$1.js\\'',f)})\""
+    "test:spec": "vitest run"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -94,10 +116,6 @@
   "devDependencies": {
     "@eslint/js": "9.39.4",
     "@redux-devtools/extension": "^4.0.1",
-    "@rollup/plugin-alias": "^6.1.0",
-    "@rollup/plugin-node-resolve": "^16.1.0",
-    "@rollup/plugin-replace": "^6.1.0",
-    "@rollup/plugin-typescript": "^12.4.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^25.9.13",
@@ -107,7 +125,6 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
     "@vitest/ui": "^5.1.2",
-    "esbuild": "^0.28.2",
     "eslint": "9.39.4",
     "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-import": "^2.32.0",
@@ -117,16 +134,11 @@
     "eslint-plugin-testing-library": "^7.16.3",
     "immer": "^11.2.15",
     "jsdom": "29.1.1",
-    "json": "^11.0.0",
     "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "redux": "^5.0.1",
-    "rollup": "^5.1.0",
-    "rollup-plugin-esbuild": "^6.2.1",
-    "shelljs": "^0.10.0",
     "shx": "^0.4.0",
-    "tslib": "^2.9.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "use-sync-external-store": "^1.7.0",

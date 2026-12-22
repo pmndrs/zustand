@@ -1,11 +1,11 @@
-export { redux } from './middleware/redux.ts'
+export { redux } from './middleware/redux.js'
 export {
   devtools,
   type DevtoolsOptions,
   type NamedSet,
-} from './middleware/devtools.ts'
-export { subscribeWithSelector } from './middleware/subscribeWithSelector.ts'
-export { combine } from './middleware/combine.ts'
+} from './middleware/devtools.js'
+export { subscribeWithSelector } from './middleware/subscribeWithSelector.js'
+export { combine } from './middleware/combine.js'
 export {
   persist,
   createJSONStorage,
@@ -13,5 +13,5 @@ export {
   type StorageValue,
   type PersistStorage,
   type PersistOptions,
-} from './middleware/persist.ts'
-export { ssrSafe as unstable_ssrSafe } from './middleware/ssrSafe.ts'
+} from './middleware/persist.js'
+export { ssrSafe as unstable_ssrSafe } from './middleware/ssrSafe.js'

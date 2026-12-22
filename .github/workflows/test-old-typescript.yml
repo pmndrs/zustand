@@ -32,6 +32,9 @@ jobs:
           cache: 'pnpm'
       - run: pnpm install
       - run: pnpm run build
+      - name: Patch for built types # without paths, zustand resolves to the exports in package.json
+        run: |
+          sed -i~ '/"zustand/d' tsconfig.json
       - name: Install TypeScript ${{ matrix.typescript }}
         run: pnpm add -D typescript@$TS_VER
         env:

@@ -1,4 +1,4 @@
-import type { StateCreator, StoreMutatorIdentifier } from '../vanilla.ts'
+import type { StateCreator, StoreMutatorIdentifier } from '../vanilla.js'
 
 type Write<T, U> = Omit<T, keyof U> & U
 

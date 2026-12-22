@@ -1,6 +1,6 @@
 import { produce } from 'immer'
 import type { Draft } from 'immer'
-import type { StateCreator, StoreMutatorIdentifier } from '../vanilla.ts'
+import type { StateCreator, StoreMutatorIdentifier } from '../vanilla.js'
 
 type Immer = <
   T,
@@ -11,7 +11,7 @@ type Immer = <
   initializer: StateCreator<T, [...Mps, ['zustand/immer', never]], Mcs, U>,
 ) => StateCreator<T, Mps, [['zustand/immer', never], ...Mcs], U>
 
-declare module '../vanilla' {
+declare module '../vanilla.js' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface StoreMutators<S, A> {
     ['zustand/immer']: WithImmer<S>

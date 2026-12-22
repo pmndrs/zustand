@@ -3,7 +3,7 @@ import type {
   StateCreator,
   StoreApi,
   StoreMutatorIdentifier,
-} from '../vanilla.ts'
+} from '../vanilla.js'
 
 type Config = Parameters<
   (Window extends { __REDUX_DEVTOOLS_EXTENSION__?: infer T }
@@ -11,7 +11,7 @@ type Config = Parameters<
     : { connect: (param: any) => unknown })['connect']
 >[0]
 
-declare module '../vanilla' {
+declare module '../vanilla.js' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface StoreMutators<S, A> {
     'zustand/devtools': WithDevtools<S>
