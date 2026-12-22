@@ -22,7 +22,6 @@ function external(id) {
 function getEsbuild() {
   return esbuild({
     target: 'es2018',
-    supported: { 'import-meta': true },
     tsconfig: path.resolve('./tsconfig.json'),
   })
 }
@@ -53,8 +52,6 @@ function createESMConfig(input, output) {
       alias({ entries: entries.filter((entry) => !entry.find.test(input)) }),
       resolve({ extensions }),
       replace({
-        'import.meta.env?.MODE':
-          '(import.meta.env ? import.meta.env.MODE : undefined)',
         // a workaround for #829
         'use-sync-external-store/shim/with-selector':
           'use-sync-external-store/shim/with-selector.js',
