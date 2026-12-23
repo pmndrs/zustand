@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { createStore } from 'zustand/vanilla'
-import { replacer, reviver, sleep } from './test-utils'
+import { replacer, reviver, sleep } from './test-utils.js'
 
 const createPersistantStore = (initialValue: string | null) => {
   let state = initialValue

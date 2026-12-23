@@ -1,2 +1,2 @@
-export { shallow } from './vanilla/shallow.ts'
-export { useShallow } from './react/shallow.ts'
+export { shallow } from './vanilla/shallow.js'
+export { useShallow } from './react/shallow.js'

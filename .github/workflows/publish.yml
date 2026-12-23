@@ -26,4 +26,3 @@ jobs:
       - run: pnpm install
       - run: pnpm run build
       - run: pnpm publish --no-git-checks --tag next
-        working-directory: dist
