@@ -57,11 +57,70 @@ If you would like to contribute by fixing an open issue or developing a new feat
 
 1. Run `pnpm install` to install dependencies.
 2. Create failing tests for your fix or new feature in the [`tests`](./tests/) folder.
-3. Implement your changes.
+3. Implement your changes, following the [Coding Style](#coding-style).
 4. Run `pnpm run build` to build the library. _(Pro-tip: `pnpm run build-watch` runs the build in watch mode)_
 5. Run the tests by running `pnpm run test` and ensure that they pass.
 6. You can use `pnpm link` to sym-link this package and test it locally on your own project. Alternatively, you may use CodeSandbox CI's canary releases to test the changes in your own project. (requires a PR to be created first)
 7. Follow step 4 and onwards from the [General](#General) guide above to bring it to the finish line.
+
+### Coding Style
+
+These rules apply to the code you change. Please don't clean up existing code or comments only to match them.
+
+#### Scope and Design
+
+- Keep changes focused. Don't combine a bug fix with an unrelated refactor.
+- Fix behavior in the layer that owns it: the vanilla store, the React bindings, or a middleware. The vanilla store and the middleware must not depend on React.
+- Prefer fewer concepts. Every new name, type, or file should represent a distinction the code needs.
+- Don't add a public option or an abstraction for one exceptional case. A little repetition is fine.
+- Preserve observable behavior, such as the order of listener calls, unless changing it is the purpose of the change.
+- Don't add guards for states that the types already rule out.
+
+#### Implementation
+
+- Prefer direct control flow, early returns, and native platform APIs.
+- Prefer plain functions and objects to classes.
+- Extract a helper when it owns a meaningful operation, not only to shorten the caller.
+- Don't add a wrapper that only supplies fixed arguments to another function.
+
+#### Naming
+
+- Give one concept one name. Don't introduce a synonym for an existing term.
+- Name operations and results, not steps in the control flow.
+- Import a binding under its exported name, unless it collides with another one.
+- Export a binding only when another module or the public API needs it.
+
+#### TypeScript
+
+- Write explicit types for public APIs, and rely on inference for local details.
+- Prefer `unknown` to `any`, unless inference or a cast needs `any`.
+- Keep casts narrow and close to the code that needs them.
+- Use `import type` for type-only imports.
+
+#### Comments
+
+Before adding a comment, look for a better home, in this order:
+
+1. A name: rename the variable or function, or split the function.
+2. A test: an edge case that a test covers needs no comment.
+3. The docs: usage and design belong there.
+4. The commit message: anything about how the code changed belongs there.
+
+If none of these works, add a comment that explains why the code is needed, such as an invariant or a workaround for external behavior.
+
+- Keep a comment to one line.
+- Describe the code as it stands, not what it replaced or what was removed.
+- Don't restate a name or a type.
+- `TODO`, `FIXME`, and `HACK` are fine for unresolved issues.
+- Use JSDoc only for public APIs. Cover what a caller must know, not how the implementation works.
+- Tests can have more comments, for example to explain a scenario.
+
+#### Tests
+
+- Test observable behavior through the public API.
+- Make sure that a regression test fails without the fix.
+- Prefer a few cases at important boundaries to one case for every branch in the implementation.
+- Don't change an existing assertion only to make a new case pass.
 
 ### Pull Requests
 
