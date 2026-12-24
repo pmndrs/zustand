@@ -499,7 +499,6 @@ A more detailed TypeScript guide is [here](https://zustand.docs.pmnd.rs/learn/gu
 
 - You may wonder how to organize your code for better maintenance: [Splitting the store into separate slices](https://zustand.docs.pmnd.rs/learn/guides/slices-pattern).
 - Recommended usage for this unopinionated library: [Flux inspired practice](https://zustand.docs.pmnd.rs/learn/guides/flux-inspired-practice).
-- [Calling actions outside a React event handler in pre-React 18](https://zustand.docs.pmnd.rs/learn/guides/event-handler-in-pre-react-18).
 - [Testing](https://zustand.docs.pmnd.rs/learn/guides/testing)
 - For more, have a look [in the docs](https://zustand.docs.pmnd.rs/)
 
