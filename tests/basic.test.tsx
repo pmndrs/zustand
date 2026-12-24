@@ -7,7 +7,6 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import ReactDOM from 'react-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { create } from 'zustand'
 import type { StoreApi } from 'zustand'
@@ -172,10 +171,8 @@ it('can batch updates', () => {
   function Counter() {
     const { count, inc } = useBoundStore()
     useEffect(() => {
-      ReactDOM.unstable_batchedUpdates(() => {
-        inc()
-        inc()
-      })
+      inc()
+      inc()
     }, [inc])
     return <div>count: {count}</div>
   }

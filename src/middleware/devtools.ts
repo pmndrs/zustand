@@ -3,7 +3,7 @@ import type {
   StateCreator,
   StoreApi,
   StoreMutatorIdentifier,
-} from '../vanilla.ts'
+} from '../vanilla.js'
 
 type Config = Parameters<
   (Window extends { __REDUX_DEVTOOLS_EXTENSION__?: infer T }
@@ -11,7 +11,7 @@ type Config = Parameters<
     : { connect: (param: any) => unknown })['connect']
 >[0]
 
-declare module '../vanilla' {
+declare module '../vanilla.js' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface StoreMutators<S, A> {
     'zustand/devtools': WithDevtools<S>
@@ -249,7 +249,7 @@ const devtoolsImpl: DevtoolsImpl =
       (typeof window)['__REDUX_DEVTOOLS_EXTENSION__'] | false
     try {
       extensionConnector =
-        (enabled ?? import.meta.env?.MODE !== 'production') &&
+        (enabled ?? process.env.NODE_ENV !== 'production') &&
         window.__REDUX_DEVTOOLS_EXTENSION__
     } catch {
       // ignored
@@ -362,7 +362,7 @@ const devtoolsImpl: DevtoolsImpl =
       const originalDispatch = api.dispatch
       api.dispatch = (...args: any[]) => {
         if (
-          import.meta.env?.MODE !== 'production' &&
+          process.env.NODE_ENV !== 'production' &&
           args[0].type === '__setState' &&
           !didWarnAboutReservedActionType
         ) {

@@ -1,12 +1,12 @@
 import React from 'react'
-import { createStore } from './vanilla.ts'
+import { createStore } from './vanilla.js'
 import type {
   ExtractState,
   Mutate,
   StateCreator,
   StoreApi,
   StoreMutatorIdentifier,
-} from './vanilla.ts'
+} from './vanilla.js'
 
 type ReadonlyStoreApi<T> = Pick<
   StoreApi<T>,

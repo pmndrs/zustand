@@ -1,13 +1,15 @@
 import React from 'react'
-import useSyncExternalStoreExports from 'use-sync-external-store/shim/with-selector'
-import { createStore } from './vanilla.ts'
+// Node.js needs the .js extension here with use-sync-external-store before v1.5.0,
+// which has no exports field. See https://github.com/pmndrs/zustand/issues/829
+import useSyncExternalStoreExports from 'use-sync-external-store/shim/with-selector.js'
+import { createStore } from './vanilla.js'
 import type {
   ExtractState,
   Mutate,
   StateCreator,
   StoreApi,
   StoreMutatorIdentifier,
-} from './vanilla.ts'
+} from './vanilla.js'
 
 const { useSyncExternalStoreWithSelector } = useSyncExternalStoreExports
 

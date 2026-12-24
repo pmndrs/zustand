@@ -1,4 +1,4 @@
-import type { StateCreator, StoreMutatorIdentifier } from '../vanilla.ts'
+import type { StateCreator, StoreMutatorIdentifier } from '../vanilla.js'
 
 type SubscribeWithSelector = <
   T,
@@ -18,7 +18,7 @@ type WithSelectorSubscribe<S> = S extends { getState: () => infer T }
   ? Write<S, StoreSubscribeWithSelector<T>>
   : never
 
-declare module '../vanilla' {
+declare module '../vanilla.js' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface StoreMutators<S, A> {
     ['zustand/subscribeWithSelector']: WithSelectorSubscribe<S>
