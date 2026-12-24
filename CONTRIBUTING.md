@@ -112,12 +112,12 @@ If none of these works, add a comment that explains why the code is needed, such
 - Describe the code as it stands, not what it replaced or what was removed.
 - Don't restate a name or a type.
 - `TODO`, `FIXME`, and `HACK` are fine for unresolved issues.
-- Use JSDoc only for public APIs. Cover what a caller must know, not how the implementation works.
+- Use JSDoc only for public APIs. It can take several lines. Cover what a caller must know, not how the implementation works.
 - Tests can have more comments, for example to explain a scenario.
 
 #### Tests
 
-- Test observable behavior through the public API.
+- Test observable behavior through the public API. For a change to public types, add a type test.
 - Make sure that a regression test fails without the fix.
 - Prefer a few cases at important boundaries to one case for every branch in the implementation.
 - Don't change an existing assertion only to make a new case pass.
