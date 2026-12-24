@@ -74,7 +74,7 @@ These rules apply to the code you change. Please don't clean up existing code or
 - Prefer fewer concepts. Every new name, type, or file should represent a distinction the code needs.
 - Don't add a public option or an abstraction for one exceptional case. A little repetition is fine.
 - Preserve observable behavior, such as the order of listener calls, unless changing it is the purpose of the change.
-- Don't add guards for states that the types already rule out.
+- Validate external input at its boundary. Don't add guards for states that internal types already rule out.
 
 #### Implementation
 
