@@ -1,7 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "target": "es2018",
     "rootDir": "src",
     "outDir": "dist",
     "noEmit": false,

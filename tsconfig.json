@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "esnext",
+    "target": "es2020",
     "strict": true,
     "jsx": "react-jsx",
     "esModuleInterop": true,
