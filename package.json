@@ -61,11 +61,6 @@
       "types@>=5.5": "./dist/react/shallow.d.ts",
       "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
       "default": "./dist/react/shallow.js"
-    },
-    "./traditional": {
-      "types@>=5.5": "./dist/traditional.d.ts",
-      "types": "./dist/ts_version_5.5_and_above_is_required.d.ts",
-      "default": "./dist/traditional.js"
     }
   },
   "files": [
@@ -121,7 +116,6 @@
     "@types/node": "^25.9.13",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/use-sync-external-store": "^1.7.0",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
     "@vitest/ui": "^5.1.2",
@@ -141,14 +135,12 @@
     "shx": "^0.4.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
-    "use-sync-external-store": "^1.7.0",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@types/react": ">=18.0.0",
     "immer": ">=9.0.6",
-    "react": ">=18.0.0",
-    "use-sync-external-store": ">=1.2.0"
+    "react": ">=18.0.0"
   },
   "peerDependenciesMeta": {
     "@types/react": {
@@ -158,9 +150,6 @@
       "optional": true
     },
     "react": {
-      "optional": true
-    },
-    "use-sync-external-store": {
       "optional": true
     }
   },
