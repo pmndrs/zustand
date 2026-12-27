@@ -1,5 +1,5 @@
 import React from 'react'
-import { shallow } from '../vanilla/shallow.ts'
+import { shallow } from '../vanilla/shallow.js'
 
 export function useShallow<S, U>(selector: (state: S) => U): (state: S) => U {
   const prev = React.useRef<U>(undefined)

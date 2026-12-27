@@ -36,7 +36,7 @@ jobs:
           node-version: 'lts/*'
           cache: 'pnpm'
       - run: pnpm install
-      - name: Test ${{ matrix.react }} ${{ matrix.devtools-skip }}
+      - name: Test ${{ matrix.react }}
         run: |
           pnpm add -D react@$REACT_VER react-dom@$REACT_VER
           pnpm run test:spec

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import { act, screen } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { create } from 'zustand'
@@ -31,13 +32,8 @@ function Counter() {
   return <div>bears: {bears}</div>
 }
 
-describe('ssr behavior with react 18+', () => {
+describe('ssr behavior', () => {
   it('should handle different states between server and client correctly', async () => {
-    const { hydrateRoot } =
-      await vi.importActual<typeof import('react-dom/client')>(
-        'react-dom/client',
-      )
-
     const view = renderToString(
       <React.Suspense fallback={<div>Loading...</div>}>
         <Counter />
@@ -66,11 +62,6 @@ describe('ssr behavior with react 18+', () => {
     const useStore = create(() => ({
       bears: 0,
     }))
-
-    const { hydrateRoot } =
-      await vi.importActual<typeof import('react-dom/client')>(
-        'react-dom/client',
-      )
 
     const Component = () => {
       const bears = useStore((state) => state.bears)

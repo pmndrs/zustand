@@ -1,5 +1,5 @@
-import type { StateCreator, StoreMutatorIdentifier } from '../vanilla.ts'
-import type { NamedSet } from './devtools.ts'
+import type { StateCreator, StoreMutatorIdentifier } from '../vanilla.js'
+import type { NamedSet } from './devtools.js'
 
 type Write<T, U> = Omit<T, keyof U> & U
 
@@ -25,7 +25,7 @@ type Redux = <
   initialState: T,
 ) => StateCreator<Write<T, ReduxState<A>>, Cms, [['zustand/redux', A]]>
 
-declare module '../vanilla' {
+declare module '../vanilla.js' {
   interface StoreMutators<S, A> {
     'zustand/redux': WithRedux<S, A>
   }

@@ -2,7 +2,7 @@ import type {
   StateCreator,
   StoreApi,
   StoreMutatorIdentifier,
-} from '../vanilla.ts'
+} from '../vanilla.js'
 
 export interface StateStorage<R = unknown> {
   getItem: (name: string) => string | null | PromiseLike<string | null>
@@ -390,7 +390,7 @@ type Persist = <
   options: PersistOptions<T, U>,
 ) => StateCreator<T, Mps, [['zustand/persist', U], ...Mcs]>
 
-declare module '../vanilla' {
+declare module '../vanilla.js' {
   interface StoreMutators<S, A> {
     'zustand/persist': WithPersist<S, A>
   }

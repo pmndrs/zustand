@@ -140,6 +140,18 @@ it('connects to the extension by passing the options and initializes', async () 
   expect(conn.init).toHaveBeenLastCalledWith(initialState)
 })
 
+it('[DEV-ONLY] connects to the extension by default', () => {
+  createStore(devtools(() => ({ count: 0 })))
+  expect(extensionConnector.connect).toHaveBeenCalledTimes(1)
+})
+
+it('does not connect to the extension by default in production', () => {
+  vi.stubEnv('NODE_ENV', 'production')
+  createStore(devtools(() => ({ count: 0 })))
+  vi.unstubAllEnvs()
+  expect(extensionConnector.connect).not.toHaveBeenCalled()
+})
+
 describe('If there is no extension installed...', () => {
   let savedConsoleWarn: any
   beforeEach(() => {
@@ -2898,7 +2910,7 @@ describe('cleanup', () => {
   })
 
   it('should unsubscribe from devtools when cleanup is called', async () => {
-    const options = { name: 'test' }
+    const options = { name: 'test', enabled: true }
     const store = createStore(devtools(() => ({ count: 0 }), options))
     const [connection] = getNamedConnectionApis(options.name)
     store.devtools.cleanup()
