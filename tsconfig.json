@@ -15,10 +15,7 @@
     "noEmit": true,
     "paths": {
       "zustand": ["./src/index.ts"],
-      "zustand/*": ["./src/*.ts"],
-      "use-sync-external-store/shim/with-selector.js": [
-        "./node_modules/@types/use-sync-external-store/shim/with-selector.d.ts"
-      ]
+      "zustand/*": ["./src/*.ts"]
     }
   },
   "include": ["src/**/*", "tests/**/*"],

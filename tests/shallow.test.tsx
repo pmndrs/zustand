@@ -2,29 +2,27 @@ import { useState } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { create } from 'zustand'
-import { shallow, useShallow } from 'zustand/shallow'
-import { createWithEqualityFn } from 'zustand/traditional'
+import { useShallow } from 'zustand/shallow'
 
 describe('types', () => {
   it('works with useBoundStore and array selector (#1107)', () => {
-    const useBoundStore = createWithEqualityFn(() => ({
+    const useBoundStore = create(() => ({
       villages: [] as { name: string }[],
     }))
     const Component = () => {
-      const villages = useBoundStore((state) => state.villages, shallow)
+      const villages = useBoundStore(useShallow((state) => state.villages))
       return <>{villages.length}</>
     }
     expect(Component).toBeDefined()
   })
 
   it('works with useBoundStore and string selector (#1107)', () => {
-    const useBoundStore = createWithEqualityFn(() => ({
+    const useBoundStore = create(() => ({
       refetchTimestamp: '',
     }))
     const Component = () => {
       const refetchTimestamp = useBoundStore(
-        (state) => state.refetchTimestamp,
-        shallow,
+        useShallow((state) => state.refetchTimestamp),
       )
       return <>{refetchTimestamp.toUpperCase()}</>
     }
