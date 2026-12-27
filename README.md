@@ -117,15 +117,6 @@ const [nuts, honey] = useBearStore(
 const treats = useBearStore(useShallow((state) => Object.keys(state.treats)))
 ```
 
-For more control over re-rendering, you may provide any custom equality function (this example requires the use of [`createWithEqualityFn`](https://zustand.docs.pmnd.rs/reference/migrations/migrating-to-v5#using-custom-equality-functions-such-as-shallow)).
-
-```jsx
-const treats = useBearStore(
-  (state) => state.treats,
-  (oldTreats, newTreats) => compare(oldTreats, newTreats),
-)
-```
-
 ## Overwriting state
 
 The `set` function has a second argument, `false` by default. Instead of merging, it will replace the state model. Be careful not to wipe out parts you rely on, like actions.

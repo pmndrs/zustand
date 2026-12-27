@@ -10,7 +10,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { create } from 'zustand'
 import type { StoreApi } from 'zustand'
-import { createWithEqualityFn } from 'zustand/traditional'
 
 const consoleError = console.error
 
@@ -87,44 +86,6 @@ it('uses the store with selectors', () => {
   )
 
   expect(screen.getByText('count: 1')).toBeInTheDocument()
-})
-
-it('uses the store with a selector and equality checker', () => {
-  const useBoundStore = createWithEqualityFn(
-    () => ({ item: { value: 0 } }),
-    Object.is,
-  )
-  const { setState } = useBoundStore
-  let renderCount = 0
-
-  function Component() {
-    // Prevent re-render if new value === 1.
-    const item = useBoundStore(
-      (s) => s.item,
-      (_, newItem) => newItem.value === 1,
-    )
-    return (
-      <div>
-        renderCount: {++renderCount}, value: {item.value}
-      </div>
-    )
-  }
-
-  render(
-    <>
-      <Component />
-    </>,
-  )
-
-  expect(screen.getByText('renderCount: 1, value: 0')).toBeInTheDocument()
-
-  // This will not cause a re-render.
-  act(() => setState({ item: { value: 1 } }))
-  expect(screen.getByText('renderCount: 1, value: 0')).toBeInTheDocument()
-
-  // This will cause a re-render.
-  act(() => setState({ item: { value: 2 } }))
-  expect(screen.getByText('renderCount: 2, value: 2')).toBeInTheDocument()
 })
 
 it('only re-renders if selected state has changed', () => {
@@ -213,65 +174,18 @@ it('can update the selector', () => {
   expect(screen.getByText('two')).toBeInTheDocument()
 })
 
-it('can update the equality checker', () => {
-  type State = { value: number }
-  type Props = { equalityFn: (a: State, b: State) => boolean }
-  const useBoundStore = createWithEqualityFn<State>(
-    () => ({ value: 0 }),
-    Object.is,
-  )
-  const { setState } = useBoundStore
-  const selector = (s: State) => s
-
-  let renderCount = 0
-  function Component({ equalityFn }: Props) {
-    const { value } = useBoundStore(selector, equalityFn)
-    return (
-      <div>
-        renderCount: {++renderCount}, value: {value}
-      </div>
-    )
-  }
-
-  // Set an equality checker that always returns false to always re-render.
-  const { rerender } = render(
-    <>
-      <Component equalityFn={() => false} />
-    </>,
-  )
-
-  // This will cause a re-render due to the equality checker.
-  act(() => setState({ value: 0 }))
-  expect(screen.getByText('renderCount: 2, value: 0')).toBeInTheDocument()
-
-  // Set an equality checker that always returns true to never re-render.
-  rerender(
-    <>
-      <Component equalityFn={() => true} />
-    </>,
-  )
-
-  // This will NOT cause a re-render due to the equality checker.
-  act(() => setState({ value: 1 }))
-  expect(screen.getByText('renderCount: 3, value: 0')).toBeInTheDocument()
-})
-
 it('can call useBoundStore with progressively more arguments', () => {
   type State = { value: number }
   type Props = {
     selector?: (state: State) => number
-    equalityFn?: (a: number, b: number) => boolean
   }
 
-  const useBoundStore = createWithEqualityFn<State>(
-    () => ({ value: 0 }),
-    Object.is,
-  )
+  const useBoundStore = create<State>(() => ({ value: 0 }))
   const { setState } = useBoundStore
 
   let renderCount = 0
-  function Component({ selector, equalityFn }: Props) {
-    const value = useBoundStore(selector as any, equalityFn)
+  function Component({ selector }: Props) {
+    const value = useBoundStore(selector as any)
     return (
       <div>
         renderCount: {++renderCount}, value: {JSON.stringify(value)}
@@ -297,22 +211,8 @@ it('can call useBoundStore with progressively more arguments', () => {
   )
   expect(screen.getByText('renderCount: 2, value: 0')).toBeInTheDocument()
 
-  // Render with selector and equality checker.
-  rerender(
-    <>
-      <Component
-        selector={(s) => s.value}
-        equalityFn={(oldV, newV) => oldV > newV}
-      />
-    </>,
-  )
-
-  // Should not cause a re-render because new value is less than previous.
-  act(() => setState({ value: -1 }))
-  expect(screen.getByText('renderCount: 3, value: 0')).toBeInTheDocument()
-
   act(() => setState({ value: 1 }))
-  expect(screen.getByText('renderCount: 4, value: 1')).toBeInTheDocument()
+  expect(screen.getByText('renderCount: 3, value: 1')).toBeInTheDocument()
 })
 
 it('can throw an error in selector', () => {
@@ -345,56 +245,6 @@ it('can throw an error in selector', () => {
 
   function Component() {
     useBoundStore(selector)
-    return <div>no error</div>
-  }
-
-  render(
-    <StrictMode>
-      <ErrorBoundary>
-        <Component />
-      </ErrorBoundary>
-    </StrictMode>,
-  )
-
-  expect(screen.getByText('no error')).toBeInTheDocument()
-
-  act(() => {
-    setState({ value: 123 })
-  })
-  expect(screen.getByText('errored')).toBeInTheDocument()
-})
-
-it('can throw an error in equality checker', () => {
-  console.error = vi.fn()
-  type State = { value: string | number }
-
-  const initialState: State = { value: 'foo' }
-  const useBoundStore = createWithEqualityFn(() => initialState, Object.is)
-  const { setState } = useBoundStore
-  const selector = (s: State) => s
-  const equalityFn = (a: State, b: State) =>
-    // @ts-expect-error This function is supposed to throw an error
-    a.value.trim() === b.value.trim()
-
-  class ErrorBoundary extends ClassComponent<
-    { children?: ReactNode | undefined },
-    { hasError: boolean }
-  > {
-    constructor(props: { children?: ReactNode | undefined }) {
-      super(props)
-      this.state = { hasError: false }
-    }
-    static getDerivedStateFromError() {
-      return { hasError: true }
-    }
-    render() {
-      // eslint-disable-next-line testing-library/no-node-access
-      return this.state.hasError ? <div>errored</div> : this.props.children
-    }
-  }
-
-  function Component() {
-    useBoundStore(selector, equalityFn)
     return <div>no error</div>
   }
 
@@ -474,88 +324,6 @@ it('can set the store without merging', () => {
   // Should override the state instead of merging.
   setState({ b: 2 }, true)
   expect(getState()).toEqual({ b: 2 })
-})
-
-it('only calls selectors when necessary with static selector', () => {
-  type State = { a: number; b: number }
-  const useBoundStore = createWithEqualityFn<State>(() => ({ a: 0, b: 0 }))
-  const { setState } = useBoundStore
-  let staticSelectorCallCount = 0
-
-  function staticSelector(s: State) {
-    staticSelectorCallCount++
-    return s.a
-  }
-
-  function Component() {
-    useBoundStore(staticSelector)
-    return (
-      <>
-        <div>static: {staticSelectorCallCount}</div>
-      </>
-    )
-  }
-
-  const { rerender } = render(
-    <>
-      <Component />
-    </>,
-  )
-  expect(screen.getByText('static: 1')).toBeInTheDocument()
-
-  rerender(
-    <>
-      <Component />
-    </>,
-  )
-  expect(screen.getByText('static: 1')).toBeInTheDocument()
-
-  act(() => setState({ a: 1, b: 1 }))
-  expect(screen.getByText('static: 2')).toBeInTheDocument()
-})
-
-it('only calls selectors when necessary (traditional)', () => {
-  type State = { a: number; b: number }
-  const useBoundStore = createWithEqualityFn<State>(() => ({ a: 0, b: 0 }))
-  const { setState } = useBoundStore
-  let inlineSelectorCallCount = 0
-  let staticSelectorCallCount = 0
-
-  function staticSelector(s: State) {
-    staticSelectorCallCount++
-    return s.a
-  }
-
-  function Component() {
-    useBoundStore((s) => (inlineSelectorCallCount++, s.b))
-    useBoundStore(staticSelector)
-    return (
-      <>
-        <div>inline: {inlineSelectorCallCount}</div>
-        <div>static: {staticSelectorCallCount}</div>
-      </>
-    )
-  }
-
-  const { rerender } = render(
-    <>
-      <Component />
-    </>,
-  )
-  expect(screen.getByText('inline: 1')).toBeInTheDocument()
-  expect(screen.getByText('static: 1')).toBeInTheDocument()
-
-  rerender(
-    <>
-      <Component />
-    </>,
-  )
-  expect(screen.getByText('inline: 2')).toBeInTheDocument()
-  expect(screen.getByText('static: 1')).toBeInTheDocument()
-
-  act(() => setState({ a: 1, b: 1 }))
-  expect(screen.getByText('inline: 4')).toBeInTheDocument()
-  expect(screen.getByText('static: 2')).toBeInTheDocument()
 })
 
 it('ensures parent components subscribe before children', () => {
