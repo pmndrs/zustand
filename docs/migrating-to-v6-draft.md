@@ -61,11 +61,11 @@ webpack 4 can't parse it, and doesn't support the `exports` field either. Use we
   devtools(stateCreatorFn, { enabled: import.meta.env.MODE !== 'production' })
   ```
 
-- **Bundlers that don't define `import.meta.env`**, such as esbuild: `devtools` was on in production in v5, and is now off. To keep it on, set `enabled` to `true`.
-- **No bundler**: `process` isn't defined in browsers, so `devtools` is now off. To use it, define `process` before you create the store:
+- **Bundlers that don't define `import.meta.env`**, such as esbuild: `devtools` was on even in production builds in v5, and is now off there. To keep it on, set `enabled` to `true`.
+- **No bundler**: `process` isn't defined in browsers, so `devtools` is now off. To use it in development, define `process` before you create the store. Leave this out in production, because it lets Redux DevTools read your state:
 
   ```js
-  globalThis.process ??= { env: { NODE_ENV: 'development' } }
+  globalThis.process = { env: { NODE_ENV: 'development' } }
   ```
 
 ### `zustand/traditional` is removed
