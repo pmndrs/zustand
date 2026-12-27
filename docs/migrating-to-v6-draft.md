@@ -17,6 +17,7 @@ If you don't use `zustand/traditional`, you don't need to change how you create 
 - Raise the build target from ES2018 to ES2020
 - Use `process.env.NODE_ENV` in the `devtools` middleware
 - Drop `zustand/traditional`, with `createWithEqualityFn` and `useStoreWithEqualityFn`
+- Drop the optional peer dependency on `use-sync-external-store`
 
 React 18 is still the minimum required version.
 
