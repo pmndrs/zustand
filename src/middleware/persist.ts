@@ -294,7 +294,7 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
         )
 
         set(stateFromStorage as S, true)
-        if (migrated) {
+        if (migrated && currentVersion === hydrationVersion) {
           return setItem()
         }
       })
