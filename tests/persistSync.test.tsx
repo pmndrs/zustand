@@ -170,6 +170,44 @@ describe('persist middleware with sync configuration', () => {
     expect(onRehydrateStorageSpy).toBeCalledWith({ count: 99 }, undefined)
   })
 
+  it.each(['clear', 'switch'])(
+    'does not write a migration after a subscriber invalidates hydration (%s)',
+    async (action) => {
+      const storage = {
+        getItem: () => ({ state: { count: 1 }, version: 0 }),
+        setItem: vi.fn(),
+        removeItem: vi.fn(),
+      }
+      const store = create(
+        persist(() => ({ count: 0 }), {
+          name: 'first',
+          storage,
+          version: 1,
+          migrate: () => ({ count: 2 }),
+          skipHydration: true,
+        }),
+      )
+      store.subscribe(() => {
+        if (action === 'clear') {
+          store.persist.clearStorage()
+        } else {
+          store.persist.setOptions({ name: 'second' })
+        }
+      })
+
+      await store.persist.rehydrate()
+
+      expect(store.getState().count).toBe(2)
+      expect(storage.removeItem).toHaveBeenCalledTimes(
+        action === 'clear' ? 1 : 0,
+      )
+      expect(store.persist.getOptions().name).toBe(
+        action === 'switch' ? 'second' : 'first',
+      )
+      expect(storage.setItem).not.toHaveBeenCalled()
+    },
+  )
+
   it('can correctly handle a missing migrate function', () => {
     console.error = vi.fn()
     const onRehydrateStorageSpy = vi.fn()
